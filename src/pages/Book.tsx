@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useApp } from "@/lib/app-store";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { BookingQR } from "@/components/BookingQR";
 
 const TIMES = ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
 const DURATIONS = [1, 2, 3, 4, 6, 8];
@@ -44,6 +45,10 @@ export default function Book() {
           <h1 className="text-2xl font-bold">Booking Confirmed!</h1>
           <p className="text-muted-foreground mt-1">Your slot at {area.name} is reserved.</p>
         </div>
+        <div className="flex justify-center pt-2">
+          <BookingQR value={done} size={160} />
+        </div>
+        <p className="text-xs text-muted-foreground">Show this QR at the gate for entry</p>
         <div className="rounded-3xl bg-card border border-border shadow-card p-5 text-left space-y-3">
           <Row label="Booking ID" value={done} />
           <Row label="Date & Time" value={`${date} • ${time}`} />
