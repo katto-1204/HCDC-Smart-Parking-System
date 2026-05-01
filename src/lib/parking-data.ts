@@ -24,7 +24,7 @@ export type Booking = {
   duration: number;
   vehicle: string;
   total: number;
-  status: "upcoming" | "active" | "completed" | "cancelled";
+  status: "upcoming" | "active" | "completed" | "cancelled" | "no-show";
 };
 
 export const AREAS: ParkingArea[] = [
