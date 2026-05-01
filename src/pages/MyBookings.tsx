@@ -10,9 +10,10 @@ import { toast } from "sonner";
 export default function MyBookings() {
   const { bookings, cancelBooking } = useApp();
   const [tab, setTab] = useState<"upcoming" | "history">("upcoming");
+  const [qrFor, setQrFor] = useState<string | null>(null);
 
   const filtered = bookings.filter(b =>
-    tab === "upcoming" ? b.status === "upcoming" || b.status === "active" : b.status === "completed" || b.status === "cancelled"
+    tab === "upcoming" ? b.status === "upcoming" || b.status === "active" : b.status !== "upcoming" && b.status !== "active"
   );
 
   return (
