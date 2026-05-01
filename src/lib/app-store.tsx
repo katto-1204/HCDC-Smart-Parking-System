@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { AREAS, type Booking, type ParkingArea } from "./parking-data";
 
-type User = { id: string; name: string };
+type Role = "user" | "admin" | "guard";
+type User = { id: string; name: string; role: Role };
 
 type Ctx = {
   user: User | null;
@@ -11,12 +12,19 @@ type Ctx = {
   bookings: Booking[];
   addBooking: (b: Omit<Booking, "id" | "status">) => Booking;
   cancelBooking: (id: string) => void;
+  updateBookingStatus: (id: string, status: Booking["status"]) => void;
+  updateAreaCapacity: (id: string, capacity: number) => void;
+  toggleAreaClosed: (id: string) => void;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
 
-const VALID_ID = "598-00000";
-const VALID_PW = "598-00000";
+// Demo accounts
+const ACCOUNTS: Record<string, { pw: string; name: string; role: Role }> = {
+  "598-00000": { pw: "598-00000", name: "Student 598-00000", role: "user" },
+  "admin": { pw: "admin", name: "Parking Admin", role: "admin" },
+  "guard": { pw: "guard", name: "Gate Attendant", role: "guard" },
+};
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(() => {
