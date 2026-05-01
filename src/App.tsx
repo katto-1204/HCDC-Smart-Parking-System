@@ -3,7 +3,15 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Index from "./pages/Index.tsx";
+import { AppProvider } from "@/lib/app-store";
+import Login from "./pages/Login";
+import Home from "./pages/Home";
+import Areas from "./pages/Areas";
+import AreaDetail from "./pages/AreaDetail";
+import Book from "./pages/Book";
+import MyBookings from "./pages/MyBookings";
+import Profile from "./pages/Profile";
+import ProtectedShell from "./pages/ProtectedShell";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -13,13 +21,20 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <AppProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Login />} />
+            <Route path="/app" element={<ProtectedShell><Home /></ProtectedShell>} />
+            <Route path="/app/areas" element={<ProtectedShell><Areas /></ProtectedShell>} />
+            <Route path="/app/areas/:id" element={<ProtectedShell><AreaDetail /></ProtectedShell>} />
+            <Route path="/app/book/:id" element={<ProtectedShell><Book /></ProtectedShell>} />
+            <Route path="/app/bookings" element={<ProtectedShell><MyBookings /></ProtectedShell>} />
+            <Route path="/app/profile" element={<ProtectedShell><Profile /></ProtectedShell>} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </AppProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
