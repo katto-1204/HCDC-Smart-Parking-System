@@ -19,7 +19,9 @@ export default function Login() {
   const idRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { idRef.current?.focus(); }, []);
-  useEffect(() => { if (user) nav("/app", { replace: true }); }, [user, nav]);
+  const routeFor = (role: string) => role === "admin" ? "/admin" : role === "guard" ? "/guard" : "/app";
+
+  useEffect(() => { if (user) nav(routeFor(user.role), { replace: true }); }, [user, nav]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,10 +31,9 @@ export default function Login() {
       setLoading(false);
       if (ok) {
         toast.success("Welcome back!");
-        nav("/app", { replace: true });
       } else {
         setShake(true);
-        toast.error("Invalid credentials. Try 598-00000 / 598-00000");
+        toast.error("Invalid credentials. Try 598-00000, admin, or guard");
         setTimeout(() => setShake(false), 500);
       }
     }, 500);
