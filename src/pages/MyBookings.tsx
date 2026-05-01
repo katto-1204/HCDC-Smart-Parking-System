@@ -61,19 +61,37 @@ export default function MyBookings() {
                 <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {b.time} • {b.duration}h</span>
                 <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {b.vehicle}</span>
               </div>
-              <div className="flex items-center justify-between pt-3 border-t border-border">
+              <div className="flex items-center justify-between pt-3 border-t border-border gap-2">
                 <p className="font-bold">₱{b.total}</p>
-                {b.status === "upcoming" && (
-                  <Button variant="outline" size="sm" className="rounded-full"
-                    onClick={() => { cancelBooking(b.id); toast.success("Booking cancelled"); }}>
-                    <X className="w-3.5 h-3.5" /> Cancel
-                  </Button>
-                )}
+                <div className="flex gap-2">
+                  {b.status === "upcoming" && (
+                    <>
+                      <Button variant="outline" size="sm" className="rounded-full" onClick={() => setQrFor(b.id)}>
+                        <QrCode className="w-3.5 h-3.5" /> QR
+                      </Button>
+                      <Button variant="outline" size="sm" className="rounded-full text-destructive border-destructive/30 hover:bg-destructive/5 hover:text-destructive"
+                        onClick={() => { cancelBooking(b.id); toast.success("Booking cancelled"); }}>
+                        <X className="w-3.5 h-3.5" /> Cancel
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           ))}
         </div>
       )}
+
+      <Dialog open={!!qrFor} onOpenChange={(o) => !o && setQrFor(null)}>
+        <DialogContent className="rounded-3xl max-w-xs">
+          <DialogHeader><DialogTitle className="text-center">Entry QR Code</DialogTitle></DialogHeader>
+          <div className="flex flex-col items-center gap-3 py-2">
+            {qrFor && <BookingQR value={qrFor} size={200} />}
+            <p className="font-mono text-sm font-bold">{qrFor}</p>
+            <p className="text-xs text-muted-foreground text-center">Show this to the gate attendant</p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -84,6 +102,7 @@ function StatusBadge({ status }: { status: string }) {
     active: "bg-primary/15 text-primary",
     completed: "bg-muted text-muted-foreground",
     cancelled: "bg-destructive/15 text-destructive",
+    "no-show": "bg-warning/15 text-warning",
   };
   return <span className={cn("px-3 py-1 rounded-full text-xs font-semibold capitalize", map[status])}>{status}</span>;
 }
