@@ -55,8 +55,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = (id: string, password: string) => {
-    if (id.trim() === VALID_ID && password === VALID_PW) {
-      setUser({ id, name: "Student " + id });
+    const key = id.trim().toLowerCase();
+    const acc = ACCOUNTS[id.trim()] || ACCOUNTS[key];
+    if (acc && acc.pw === password) {
+      setUser({ id: id.trim(), name: acc.name, role: acc.role });
       return true;
     }
     return false;
@@ -79,7 +81,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   };
 
-  return <AppCtx.Provider value={{ user, login, logout, areas, bookings, addBooking, cancelBooking }}>{children}</AppCtx.Provider>;
+  const updateBookingStatus = (id: string, status: Booking["status"]) => {
+    setBookings(prev => prev.map(b => b.id === id ? { ...b, status } : b));
+  };
+
+  const updateAreaCapacity = (id: string, capacity: number) => {
+    setAreas(prev => prev.map(a => a.id === id ? { ...a, capacity, available: Math.min(a.available, capacity) } : a));
+  };
+
+  const toggleAreaClosed = (id: string) => {
+    setAreas(prev => prev.map(a => a.id === id ? { ...a, available: a.available === 0 ? a.capacity : 0 } : a));
+  };
+
+  return (
+    <AppCtx.Provider value={{ user, login, logout, areas, bookings, addBooking, cancelBooking, updateBookingStatus, updateAreaCapacity, toggleAreaClosed }}>
+      {children}
+    </AppCtx.Provider>
+  );
 }
 
 export function useApp() {
