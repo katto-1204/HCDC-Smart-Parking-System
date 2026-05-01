@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { AREAS, type Booking, type ParkingArea } from "./parking-data";
 
-type User = { id: string; name: string };
+type Role = "user" | "admin" | "guard";
+type User = { id: string; name: string; role: Role };
 
 type Ctx = {
   user: User | null;
@@ -11,12 +12,19 @@ type Ctx = {
   bookings: Booking[];
   addBooking: (b: Omit<Booking, "id" | "status">) => Booking;
   cancelBooking: (id: string) => void;
+  updateBookingStatus: (id: string, status: Booking["status"]) => void;
+  updateAreaCapacity: (id: string, capacity: number) => void;
+  toggleAreaClosed: (id: string) => void;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
 
-const VALID_ID = "598-00000";
-const VALID_PW = "598-00000";
+// Demo accounts
+const ACCOUNTS: Record<string, { pw: string; name: string; role: Role }> = {
+  "598-00000": { pw: "598-00000", name: "Student 598-00000", role: "user" },
+  "admin": { pw: "admin", name: "Parking Admin", role: "admin" },
+  "guard": { pw: "guard", name: "Gate Attendant", role: "guard" },
+};
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(() => {
@@ -47,8 +55,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = (id: string, password: string) => {
-    if (id.trim() === VALID_ID && password === VALID_PW) {
-      setUser({ id, name: "Student " + id });
+    const key = id.trim().toLowerCase();
+    const acc = ACCOUNTS[id.trim()] || ACCOUNTS[key];
+    if (acc && acc.pw === password) {
+      setUser({ id: id.trim(), name: acc.name, role: acc.role });
       return true;
     }
     return false;
@@ -71,7 +81,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   };
 
-  return <AppCtx.Provider value={{ user, login, logout, areas, bookings, addBooking, cancelBooking }}>{children}</AppCtx.Provider>;
+  const updateBookingStatus = (id: string, status: Booking["status"]) => {
+    setBookings(prev => prev.map(b => b.id === id ? { ...b, status } : b));
+  };
+
+  const updateAreaCapacity = (id: string, capacity: number) => {
+    setAreas(prev => prev.map(a => a.id === id ? { ...a, capacity, available: Math.min(a.available, capacity) } : a));
+  };
+
+  const toggleAreaClosed = (id: string) => {
+    setAreas(prev => prev.map(a => a.id === id ? { ...a, available: a.available === 0 ? a.capacity : 0 } : a));
+  };
+
+  return (
+    <AppCtx.Provider value={{ user, login, logout, areas, bookings, addBooking, cancelBooking, updateBookingStatus, updateAreaCapacity, toggleAreaClosed }}>
+      {children}
+    </AppCtx.Provider>
+  );
 }
 
 export function useApp() {

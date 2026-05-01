@@ -27,7 +27,6 @@ export default {
         },
         brand: {
           red: "hsl(var(--brand-red))",
-          purple: "hsl(var(--brand-purple))",
           blue: "hsl(var(--brand-blue))",
         },
         border: "hsl(var(--border))",

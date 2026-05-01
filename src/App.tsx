@@ -12,6 +12,9 @@ import Book from "./pages/Book";
 import MyBookings from "./pages/MyBookings";
 import Profile from "./pages/Profile";
 import ProtectedShell from "./pages/ProtectedShell";
+import AdminDashboard from "./pages/AdminDashboard";
+import GuardScanner from "./pages/GuardScanner";
+import { RoleRoute } from "./components/RoleRoute";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -31,6 +34,8 @@ const App = () => (
             <Route path="/app/book/:id" element={<ProtectedShell><Book /></ProtectedShell>} />
             <Route path="/app/bookings" element={<ProtectedShell><MyBookings /></ProtectedShell>} />
             <Route path="/app/profile" element={<ProtectedShell><Profile /></ProtectedShell>} />
+            <Route path="/admin" element={<RoleRoute role="admin"><AdminDashboard /></RoleRoute>} />
+            <Route path="/guard" element={<RoleRoute role="guard"><GuardScanner /></RoleRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

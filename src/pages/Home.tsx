@@ -29,7 +29,7 @@ export default function Home() {
 
       <section className="relative overflow-hidden rounded-3xl shadow-glow">
         <img src={heroImg} alt="Reserve your parking" className="absolute inset-0 w-full h-full object-cover" width={1280} height={896} />
-        <div className="absolute inset-0 bg-gradient-to-tr from-brand-purple/90 via-brand-blue/70 to-brand-red/60" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-brand-red/85 to-brand-blue/85" />
         <div className="relative p-6 text-white">
           <div className="inline-flex items-center gap-2 text-xs font-medium bg-white/20 backdrop-blur px-3 py-1 rounded-full">
             <Sparkles className="w-3.5 h-3.5" /> Smart booking enabled
