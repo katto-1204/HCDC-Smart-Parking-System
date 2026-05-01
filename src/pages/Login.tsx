@@ -116,9 +116,12 @@ export default function Login() {
             <Button type="button" variant="outline" className="h-12 rounded-2xl">School SSO</Button>
           </div>
 
-          <p className="text-center text-xs text-muted-foreground pt-2">
-            Demo credentials prefilled for grading: <span className="font-semibold text-foreground">598-00000</span>
-          </p>
+          <div className="rounded-2xl bg-secondary/60 p-3 text-xs text-muted-foreground space-y-1">
+            <p className="font-semibold text-foreground">Demo accounts:</p>
+            <p>👤 User: <span className="font-mono text-foreground">598-00000 / 598-00000</span></p>
+            <p>🛡️ Admin: <span className="font-mono text-foreground">admin / admin</span></p>
+            <p>🚧 Guard: <span className="font-mono text-foreground">guard / guard</span></p>
+          </div>
         </form>
       </div>
     </main>
