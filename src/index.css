@@ -13,14 +13,13 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 25% 12%;
 
-    /* Brand: Red → Purple → Blue */
-    --primary: 268 83% 58%;
+    /* Brand: Red → Blue */
+    --primary: 220 90% 56%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 280 90% 70%;
+    --primary-glow: 220 95% 65%;
 
-    --brand-red: 350 90% 60%;
-    --brand-purple: 268 83% 58%;
-    --brand-blue: 220 90% 58%;
+    --brand-red: 354 85% 56%;
+    --brand-blue: 220 92% 55%;
 
     --secondary: 250 30% 96%;
     --secondary-foreground: 240 25% 18%;
@@ -28,8 +27,8 @@
     --muted: 240 15% 95%;
     --muted-foreground: 240 10% 45%;
 
-    --accent: 280 60% 96%;
-    --accent-foreground: 268 83% 35%;
+    --accent: 220 80% 96%;
+    --accent-foreground: 220 90% 35%;
 
     --success: 142 70% 45%;
     --success-foreground: 0 0% 100%;
@@ -40,18 +39,18 @@
 
     --border: 240 15% 90%;
     --input: 240 15% 92%;
-    --ring: 268 83% 58%;
+    --ring: 220 90% 56%;
 
     --radius: 1.25rem;
 
     /* Gradients */
-    --gradient-brand: linear-gradient(135deg, hsl(350 90% 60%) 0%, hsl(280 85% 60%) 50%, hsl(220 90% 58%) 100%);
-    --gradient-brand-soft: linear-gradient(135deg, hsl(350 90% 60% / 0.12) 0%, hsl(280 85% 60% / 0.12) 50%, hsl(220 90% 58% / 0.12) 100%);
-    --gradient-hero: linear-gradient(160deg, hsl(350 95% 65%) 0%, hsl(280 90% 60%) 45%, hsl(220 95% 60%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(250 40% 99%) 100%);
+    --gradient-brand: linear-gradient(135deg, hsl(354 85% 56%) 0%, hsl(220 92% 55%) 100%);
+    --gradient-brand-soft: linear-gradient(135deg, hsl(354 85% 56% / 0.12) 0%, hsl(220 92% 55% / 0.12) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(354 90% 58%) 0%, hsl(280 70% 50%) 50%, hsl(220 95% 56%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(220 40% 99%) 100%);
 
     /* Shadows */
-    --shadow-glow: 0 20px 60px -15px hsl(280 85% 60% / 0.45);
+    --shadow-glow: 0 20px 60px -15px hsl(220 90% 56% / 0.45);
     --shadow-soft: 0 8px 30px -10px hsl(240 30% 30% / 0.12);
     --shadow-card: 0 4px 20px -8px hsl(240 30% 30% / 0.08);
 
@@ -133,7 +132,7 @@
 .animate-float { animation: float 4s ease-in-out infinite; }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 hsl(280 85% 60% / 0.4); }
-  50% { box-shadow: 0 0 0 12px hsl(280 85% 60% / 0); }
+  0%, 100% { box-shadow: 0 0 0 0 hsl(220 90% 56% / 0.4); }
+  50% { box-shadow: 0 0 0 12px hsl(220 90% 56% / 0); }
 }
 .animate-pulse-glow { animation: pulse-glow 2s ease-out infinite; }
