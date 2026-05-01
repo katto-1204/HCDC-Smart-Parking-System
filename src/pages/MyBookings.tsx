@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useApp } from "@/lib/app-store";
-import { Calendar, MapPin, Clock, X, CalendarX } from "lucide-react";
+import { Calendar, MapPin, Clock, X, CalendarX, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { BookingQR } from "@/components/BookingQR";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
