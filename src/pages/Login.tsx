@@ -53,9 +53,10 @@ export default function Login() {
             <Car className="w-10 h-10 text-white" strokeWidth={2.2} />
           </div>
           <h1 className="mt-6 text-3xl font-bold tracking-tight">
-            Welcome to <span className="text-gradient-brand">ParkSmart</span>
+            <span className="text-gradient-brand">HCDC Smart Parking</span>
           </h1>
-          <p className="mt-2 text-muted-foreground text-sm">Reserve your parking in seconds. Skip the search.</p>
+          <p className="mt-1 text-sm font-semibold text-muted-foreground tracking-wider">SYSTEM</p>
+          <p className="mt-3 text-muted-foreground text-sm">Reserve your parking in seconds. Skip the search.</p>
         </div>
 
         <form onSubmit={submit} className={cn("space-y-4", shake && "animate-shake")}>
