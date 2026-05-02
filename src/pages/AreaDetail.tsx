@@ -1,9 +1,10 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Shield, Camera, Zap, MapPin, Clock, TrendingUp } from "lucide-react";
+import { ArrowLeft, Shield, Camera, Zap, MapPin, Clock, TrendingUp, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/app-store";
 import { getStatus, statusMeta } from "@/lib/parking-data";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 const featureIcon: Record<string, any> = {
   "CCTV": Camera,
@@ -14,13 +15,14 @@ const featureIcon: Record<string, any> = {
 export default function AreaDetail() {
   const { id } = useParams();
   const nav = useNavigate();
-  const { areas } = useApp();
+  const { areas, favorites, toggleFavorite } = useApp();
   const area = areas.find(a => a.id === id);
 
   if (!area) return <div className="p-6">Area not found.</div>;
   const s = getStatus(area);
   const meta = statusMeta[s];
   const pct = Math.round(((area.capacity - area.available) / area.capacity) * 100);
+  const isFav = favorites.includes(area.id);
 
   return (
     <div className="pb-32">
@@ -30,9 +32,15 @@ export default function AreaDetail() {
         <button onClick={() => nav(-1)} className="absolute top-6 left-5 grid place-items-center w-10 h-10 rounded-2xl glass">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <span className={cn("absolute top-6 right-5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white", meta.color)}>
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> {meta.label}
-        </span>
+        <div className="absolute top-6 right-5 flex items-center gap-2">
+          <button onClick={() => { toggleFavorite(area.id); toast.success(isFav ? "Removed from favorites" : "Added to favorites"); }}
+            className="grid place-items-center w-10 h-10 rounded-2xl glass">
+            <Heart className={cn("w-5 h-5 transition-smooth", isFav ? "fill-destructive text-destructive" : "text-foreground")} />
+          </button>
+          <span className={cn("inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white", meta.color)}>
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> {meta.label}
+          </span>
+        </div>
       </div>
 
       <div className="px-5 -mt-10 relative space-y-5">

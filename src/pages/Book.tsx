@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Calendar, Clock, Car, Check } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Car, Check, Sparkles, TrendingUp, TrendingDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,14 +8,15 @@ import { useApp } from "@/lib/app-store";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { BookingQR } from "@/components/BookingQR";
+import { calcRate } from "@/lib/pricing";
 
-const TIMES = ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+const TIMES = ["07:00", "08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "19:00"];
 const DURATIONS = [1, 2, 3, 4, 6, 8];
 
 export default function Book() {
   const { id } = useParams();
   const nav = useNavigate();
-  const { areas, addBooking } = useApp();
+  const { areas, addBooking, pricing, user } = useApp();
   const area = areas.find(a => a.id === id);
 
   const today = new Date().toISOString().slice(0, 10);
@@ -26,14 +27,21 @@ export default function Book() {
   const [notes, setNotes] = useState("");
   const [done, setDone] = useState<string | null>(null);
 
-  if (!area) return <div className="p-6">Area not found.</div>;
-  const total = area.pricePerHour * duration;
+  const rate = useMemo(() => area ? calcRate({
+    pricePerHour: area.pricePerHour, duration, date, time,
+    isStudent: user?.role === "user", config: pricing,
+  }) : null, [area, duration, date, time, user, pricing]);
+
+  if (!area || !rate) return <div className="p-6">Area not found.</div>;
 
   const submit = () => {
     if (!vehicle.trim()) { toast.error("Please enter your vehicle plate."); return; }
-    const b = addBooking({ areaId: area.id, areaName: area.name, date, time, duration, vehicle: vehicle.toUpperCase(), total });
+    const b = addBooking({ areaId: area.id, areaName: area.name, date, time, duration, vehicle: vehicle.toUpperCase(), total: rate.total });
     setDone(b.id);
   };
+
+  const isPeak = pricing.peakHours.includes(parseInt(time.slice(0, 2), 10));
+  const isOffPeak = pricing.offPeakHours.includes(parseInt(time.slice(0, 2), 10));
 
   if (done) {
     return (
@@ -55,7 +63,7 @@ export default function Book() {
           <Row label="Duration" value={`${duration} hours`} />
           <Row label="Vehicle" value={vehicle.toUpperCase()} />
           <div className="border-t border-border pt-3 flex justify-between font-bold">
-            <span>Total</span><span className="text-gradient-brand">₱{total}</span>
+            <span>Total</span><span className="text-gradient-brand">₱{rate.total}</span>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -67,7 +75,7 @@ export default function Book() {
   }
 
   return (
-    <div className="px-5 pt-6 pb-32 space-y-6">
+    <div className="px-5 pt-6 pb-44 space-y-6">
       <header className="flex items-center gap-3">
         <button onClick={() => nav(-1)} className="grid place-items-center w-10 h-10 rounded-2xl bg-card border border-border">
           <ArrowLeft className="w-5 h-5" />
@@ -84,15 +92,22 @@ export default function Book() {
 
       <Section title="Time" icon={Clock}>
         <div className="grid grid-cols-3 gap-2">
-          {TIMES.map(t => (
-            <button key={t} onClick={() => setTime(t)}
-              className={cn(
-                "h-12 rounded-2xl font-semibold text-sm transition-smooth",
-                time === t ? "bg-gradient-brand text-white shadow-glow" : "bg-card border border-border text-foreground"
-              )}>
-              {t}
-            </button>
-          ))}
+          {TIMES.map(t => {
+            const h = parseInt(t.slice(0, 2), 10);
+            const peak = pricing.peakHours.includes(h);
+            const off = pricing.offPeakHours.includes(h);
+            return (
+              <button key={t} onClick={() => setTime(t)}
+                className={cn(
+                  "relative h-14 rounded-2xl font-semibold text-sm transition-smooth flex flex-col items-center justify-center",
+                  time === t ? "bg-gradient-brand text-white shadow-glow" : "bg-card border border-border text-foreground"
+                )}>
+                <span>{t}</span>
+                {peak && <span className={cn("text-[9px] font-bold mt-0.5", time === t ? "text-white/90" : "text-warning")}>PEAK ×{pricing.peakMultiplier}</span>}
+                {off && <span className={cn("text-[9px] font-bold mt-0.5", time === t ? "text-white/90" : "text-success")}>SAVE ×{pricing.offPeakMultiplier}</span>}
+              </button>
+            );
+          })}
         </div>
       </Section>
 
@@ -118,14 +133,31 @@ export default function Book() {
         <Textarea value={notes} onChange={e => setNotes(e.target.value)} rows={3} placeholder="Any special requirements?" className="rounded-2xl bg-card resize-none" />
       </Section>
 
+      <div className="rounded-3xl bg-card border border-border shadow-card p-5 space-y-2">
+        <div className="flex items-center gap-2 mb-2">
+          <Sparkles className="w-4 h-4 text-primary" />
+          <h3 className="font-semibold text-sm">Rate Breakdown</h3>
+        </div>
+        <Row label={`Base (${duration}h × ₱${area.pricePerHour})`} value={`₱${area.pricePerHour * duration}`} />
+        <div className="flex justify-between text-sm">
+          <span className="text-muted-foreground inline-flex items-center gap-1.5">
+            {isPeak ? <TrendingUp className="w-3.5 h-3.5 text-warning" /> : isOffPeak ? <TrendingDown className="w-3.5 h-3.5 text-success" /> : null}
+            {rate.multiplierLabel}
+          </span>
+          <span className="font-semibold">₱{rate.base}</span>
+        </div>
+        {rate.discount > 0 && <Row label="Student discount" value={`−₱${rate.discount}`} />}
+        <Row label="Service fee" value={`₱${rate.serviceFee}`} />
+      </div>
+
       <div className="fixed bottom-20 inset-x-0 z-30 px-5">
         <div className="mx-auto max-w-md md:max-w-2xl glass rounded-3xl shadow-glow p-4 border border-border">
           <div className="flex items-center justify-between mb-3">
             <div>
               <p className="text-xs text-muted-foreground">Total</p>
-              <p className="text-2xl font-bold text-gradient-brand">₱{total}</p>
+              <p className="text-2xl font-bold text-gradient-brand">₱{rate.total}</p>
             </div>
-            <p className="text-xs text-muted-foreground text-right">{duration}h × ₱{area.pricePerHour}</p>
+            <p className="text-xs text-muted-foreground text-right">{rate.multiplierLabel}</p>
           </div>
           <Button onClick={submit} variant="hero" size="hero" className="w-full">Confirm Booking</Button>
         </div>

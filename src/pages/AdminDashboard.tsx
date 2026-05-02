@@ -1,16 +1,17 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "@/lib/app-store";
-import { LogOut, LayoutDashboard, MapPin, CalendarCheck, Settings, TrendingUp, AlertTriangle, X, Power } from "lucide-react";
+import { LogOut, LayoutDashboard, MapPin, CalendarCheck, Settings, TrendingUp, AlertTriangle, X, Power, DollarSign, Activity, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getStatus, statusMeta } from "@/lib/parking-data";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { AdminPricing } from "@/components/AdminPricing";
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from "recharts";
 
 export default function AdminDashboard() {
-  const { user, logout, areas, bookings, cancelBooking, updateAreaCapacity, toggleAreaClosed } = useApp();
+  const { user, logout, areas, bookings, cancelBooking, updateAreaCapacity, toggleAreaClosed, activity } = useApp();
   const nav = useNavigate();
 
   const totalCapacity = areas.reduce((s, a) => s + a.capacity, 0);
@@ -20,9 +21,15 @@ export default function AdminDashboard() {
   const activeBookings = bookings.filter(b => b.status === "upcoming" || b.status === "active").length;
   const revenueToday = bookings.filter(b => b.status !== "cancelled").reduce((s, b) => s + b.total, 0);
 
+  const chartData = areas.map(a => ({
+    name: a.zone,
+    occupied: a.capacity - a.available,
+    available: a.available,
+    pct: Math.round(((a.capacity - a.available) / Math.max(a.capacity, 1)) * 100),
+  }));
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Top bar */}
       <header className="sticky top-0 z-30 glass border-b border-border">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -41,20 +48,80 @@ export default function AdminDashboard() {
       </header>
 
       <main className="max-w-6xl mx-auto px-5 py-6 space-y-6">
-        {/* KPI Grid */}
         <section className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <KpiCard label="Total Slots" value={totalCapacity} icon={MapPin} />
           <KpiCard label="Occupied" value={occupied} sub={`${occupancy}% full`} icon={TrendingUp} accent />
           <KpiCard label="Active Bookings" value={activeBookings} icon={CalendarCheck} />
-          <KpiCard label="Revenue Today" value={`₱${revenueToday.toLocaleString()}`} icon={Settings} />
+          <KpiCard label="Revenue Today" value={`₱${revenueToday.toLocaleString()}`} icon={DollarSign} />
         </section>
 
-        <Tabs defaultValue="areas" className="space-y-4">
-          <TabsList className="bg-secondary/70 rounded-2xl p-1 h-12">
-            <TabsTrigger value="areas" className="rounded-xl px-5 data-[state=active]:bg-card data-[state=active]:shadow-card">Parking Areas</TabsTrigger>
-            <TabsTrigger value="bookings" className="rounded-xl px-5 data-[state=active]:bg-card data-[state=active]:shadow-card">Bookings</TabsTrigger>
-            <TabsTrigger value="reports" className="rounded-xl px-5 data-[state=active]:bg-card data-[state=active]:shadow-card">Reports</TabsTrigger>
+        <Tabs defaultValue="overview" className="space-y-4">
+          <TabsList className="bg-secondary/70 rounded-2xl p-1 h-12 flex flex-wrap w-full justify-start overflow-x-auto">
+            <TabsTrigger value="overview" className="rounded-xl px-4 data-[state=active]:bg-card data-[state=active]:shadow-card">
+              <BarChart3 className="w-4 h-4 mr-1" /> Overview
+            </TabsTrigger>
+            <TabsTrigger value="areas" className="rounded-xl px-4 data-[state=active]:bg-card data-[state=active]:shadow-card">Areas</TabsTrigger>
+            <TabsTrigger value="bookings" className="rounded-xl px-4 data-[state=active]:bg-card data-[state=active]:shadow-card">Bookings</TabsTrigger>
+            <TabsTrigger value="pricing" className="rounded-xl px-4 data-[state=active]:bg-card data-[state=active]:shadow-card">
+              <DollarSign className="w-4 h-4 mr-1" /> Pricing
+            </TabsTrigger>
+            <TabsTrigger value="activity" className="rounded-xl px-4 data-[state=active]:bg-card data-[state=active]:shadow-card">
+              <Activity className="w-4 h-4 mr-1" /> Activity
+            </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="overview" className="space-y-4">
+            <div className="rounded-3xl bg-card border border-border shadow-card p-5">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <p className="font-bold">Live Occupancy by Zone</p>
+                  <p className="text-xs text-muted-foreground">Updated every 5s</p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-success/15 text-success inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" /> LIVE
+                </span>
+              </div>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
+                    <Bar dataKey="occupied" radius={[8, 8, 0, 0]}>
+                      {chartData.map((d, i) => (
+                        <Cell key={i} fill={d.pct > 80 ? "hsl(var(--destructive))" : d.pct > 50 ? "hsl(var(--warning))" : "hsl(var(--primary))"} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="rounded-3xl bg-card border border-border shadow-card p-6">
+                <p className="text-sm font-semibold text-muted-foreground">Most Used Area</p>
+                <p className="text-2xl font-bold mt-2">
+                  {[...areas].sort((a, b) => (b.capacity - b.available) - (a.capacity - a.available))[0]?.name ?? "—"}
+                </p>
+              </div>
+              <div className="rounded-3xl bg-card border border-border shadow-card p-6">
+                <p className="text-sm font-semibold text-muted-foreground">Peak Window</p>
+                <p className="text-2xl font-bold mt-2 text-gradient-brand">10:00 – 12:00</p>
+              </div>
+              <div className="rounded-3xl bg-gradient-brand-soft border border-primary/20 p-6 md:col-span-2">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-brand grid place-items-center shadow-glow">
+                    <AlertTriangle className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-bold">Smart Insight</p>
+                    <p className="text-sm text-muted-foreground">Demand is currently {occupancy > 70 ? "high" : occupancy > 40 ? "moderate" : "low"} — {occupancy > 70 ? "consider opening overflow zones" : "operating normally"}.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </TabsContent>
 
           <TabsContent value="areas" className="space-y-3">
             {areas.map(a => {
@@ -104,13 +171,13 @@ export default function AdminDashboard() {
 
           <TabsContent value="bookings" className="space-y-3">
             {bookings.length === 0 ? (
-              <div className="text-center py-16 text-muted-foreground">No bookings yet. Sign in as user to create one.</div>
+              <div className="text-center py-16 text-muted-foreground">No bookings yet.</div>
             ) : bookings.map(b => (
               <div key={b.id} className="rounded-2xl bg-card border border-border shadow-card p-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-mono text-[10px] text-muted-foreground">{b.id}</p>
                   <p className="font-bold truncate">{b.areaName}</p>
-                  <p className="text-xs text-muted-foreground">{b.date} • {b.time} • {b.duration}h • {b.vehicle}</p>
+                  <p className="text-xs text-muted-foreground">{b.date} • {b.time} • {b.duration}h • {b.vehicle} • ₱{b.total}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <span className={cn("px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize",
@@ -131,28 +198,27 @@ export default function AdminDashboard() {
             ))}
           </TabsContent>
 
-          <TabsContent value="reports" className="grid md:grid-cols-2 gap-4">
-            <div className="rounded-3xl bg-card border border-border shadow-card p-6">
-              <p className="text-sm font-semibold text-muted-foreground">Most Used Area</p>
-              <p className="text-2xl font-bold mt-2">
-                {[...areas].sort((a, b) => (b.capacity - b.available) - (a.capacity - a.available))[0]?.name ?? "—"}
-              </p>
-            </div>
-            <div className="rounded-3xl bg-card border border-border shadow-card p-6">
-              <p className="text-sm font-semibold text-muted-foreground">Peak Hour Estimate</p>
-              <p className="text-2xl font-bold mt-2 text-gradient-brand">10:00 - 12:00</p>
-            </div>
-            <div className="rounded-3xl bg-gradient-brand-soft border border-primary/20 p-6 md:col-span-2">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-brand grid place-items-center shadow-glow">
-                  <AlertTriangle className="w-5 h-5 text-white" />
+          <TabsContent value="pricing">
+            <AdminPricing />
+          </TabsContent>
+
+          <TabsContent value="activity" className="space-y-2">
+            {activity.length === 0 ? (
+              <div className="text-center py-16 text-muted-foreground">No activity yet.</div>
+            ) : activity.map(a => (
+              <div key={a.id} className="rounded-2xl bg-card border border-border shadow-card p-4 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-brand-soft grid place-items-center shrink-0">
+                  <Activity className="w-4 h-4 text-primary" />
                 </div>
-                <div>
-                  <p className="font-bold">Smart Insight</p>
-                  <p className="text-sm text-muted-foreground">Demand is currently {occupancy > 70 ? "high" : occupancy > 40 ? "moderate" : "low"} — {occupancy > 70 ? "consider opening overflow zones" : "operating normally"}.</p>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm">{a.action}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {a.actor} • {new Date(a.ts).toLocaleString()}
+                    {a.bookingId && <> • <span className="font-mono">{a.bookingId}</span></>}
+                  </p>
                 </div>
               </div>
-            </div>
+            ))}
           </TabsContent>
         </Tabs>
       </main>
