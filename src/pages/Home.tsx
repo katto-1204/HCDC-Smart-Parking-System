@@ -7,12 +7,13 @@ import heroImg from "@/assets/parking-hero.jpg";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
-  const { user, areas, bookings } = useApp();
+  const { user, areas, bookings, favorites } = useApp();
   const nav = useNavigate();
   const totalAvailable = areas.reduce((s, a) => s + a.available, 0);
   const totalCapacity = areas.reduce((s, a) => s + a.capacity, 0);
   const occupancy = Math.round(((totalCapacity - totalAvailable) / totalCapacity) * 100);
   const upcoming = bookings.find(b => b.status === "upcoming");
+  const favAreas = areas.filter(a => favorites.includes(a.id));
 
   return (
     <div className="px-5 pt-6 space-y-6">
