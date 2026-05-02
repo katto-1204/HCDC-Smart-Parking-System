@@ -63,6 +63,29 @@ export default function Home() {
         </section>
       )}
 
+      {favAreas.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-bold text-lg inline-flex items-center gap-2">⭐ Your Favorites</h3>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {favAreas.map(a => {
+              const meta = statusMeta[getStatus(a)];
+              return (
+                <button key={a.id} onClick={() => nav(`/app/areas/${a.id}`)}
+                  className="rounded-2xl bg-card border border-border shadow-card p-3 text-left hover:shadow-soft transition-smooth">
+                  <div className="flex items-center gap-2">
+                    <span className={cn("w-2 h-2 rounded-full", meta.color)} />
+                    <p className="font-bold text-sm truncate flex-1">{a.name}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{a.available} slots • ₱{a.pricePerHour}/hr</p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <section>
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-bold text-lg">Available Areas</h3>
