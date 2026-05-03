@@ -58,7 +58,7 @@ export default function GuardScanner() {
       </header>
 
       <main className="max-w-2xl mx-auto px-5 py-6 space-y-6">
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-hero p-6 text-white shadow-glow">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-brand p-6 text-white shadow-glow">
           <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 30% 20%, white 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
           <div className="relative">
             <div className="inline-flex items-center gap-2 text-xs font-medium bg-white/20 px-3 py-1 rounded-full backdrop-blur">

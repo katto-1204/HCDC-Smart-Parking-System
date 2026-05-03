@@ -1,14 +1,27 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Clock, CalendarDays, TrendingUp, TrendingDown, Sparkles, Info, GraduationCap, Percent } from "lucide-react";
+import { ArrowLeft, Clock, CalendarDays, TrendingUp, TrendingDown, Sparkles, Info, GraduationCap, Percent, Check, Star, BadgeCheck } from "lucide-react";
 import { useApp } from "@/lib/app-store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
+type PlanKey = "student" | "faculty" | "visitor";
+const PLANS: { key: PlanKey; name: string; price: number; period: string; popular?: boolean; features: string[] }[] = [
+  { key: "student", name: "Student Plan", price: 5000, period: "per semester", features: ["Unlimited parking access", "All campus locations", "Priority booking", "No hourly charges", "Valid student ID required"] },
+  { key: "faculty", name: "Faculty & Staff Plan", price: 8000, period: "per semester", popular: true, features: ["Unlimited parking access", "Reserved parking spots", "All campus locations", "Priority booking", "No hourly charges", "24/7 access"] },
+  { key: "visitor", name: "Visitor Pass", price: 100, period: "per day", features: ["Day-long parking access", "Selected locations", "Valid for 24 hours", "No booking required"] },
+];
+
 export default function Rates() {
   const nav = useNavigate();
-  const { areas, pricing } = useApp();
+  const { areas, pricing, subscribe, paymentMethods, user } = useApp();
+  const [planOpen, setPlanOpen] = useState<PlanKey | null>(null);
 
   return (
     <div className="px-5 pt-6 pb-10 space-y-6">
@@ -23,7 +36,7 @@ export default function Rates() {
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-hero p-6 text-white shadow-glow">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-brand p-6 text-white shadow-glow">
         <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 30% 20%, white 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
         <div className="relative">
           <div className="inline-flex items-center gap-2 text-xs font-medium bg-white/20 backdrop-blur px-3 py-1 rounded-full">
@@ -33,6 +46,71 @@ export default function Rates() {
           <p className="mt-1 text-white/85 text-sm">Rates automatically adjust based on time of day and day of week.</p>
         </div>
       </section>
+
+      {/* Subscription Plans */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-bold text-lg">Subscription Plans</h3>
+          <span className="text-xs text-muted-foreground">Save more with semester passes</span>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {PLANS.map(p => (
+            <div key={p.key}
+              className={cn(
+                "relative rounded-3xl bg-card border-2 shadow-card p-5 flex flex-col transition-smooth hover:shadow-glow",
+                p.popular ? "border-brand-red" : "border-border"
+              )}>
+              {p.popular && (
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold text-white bg-gradient-brand shadow-glow whitespace-nowrap">
+                  <Star className="w-3 h-3 fill-white" /> Most Popular
+                </span>
+              )}
+              <h4 className="font-bold text-base">{p.name}</h4>
+              <div className="mt-2 flex items-baseline gap-1">
+                <span className="text-3xl font-extrabold tracking-tight">₱{p.price.toLocaleString()}</span>
+                <span className="text-xs text-muted-foreground">{p.period}</span>
+              </div>
+              <ul className="mt-4 space-y-2 flex-1">
+                {p.features.map(f => (
+                  <li key={f} className="flex items-start gap-2 text-sm">
+                    <Check className="w-4 h-4 text-success shrink-0 mt-0.5" />
+                    <span className="text-foreground/90">{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button
+                onClick={() => setPlanOpen(p.key)}
+                variant={p.popular ? "hero" : "outline"}
+                className={cn("mt-5 h-11 rounded-xl font-bold", !p.popular && "border-2 border-brand-red text-brand-red hover:bg-brand-red/5 hover:text-brand-red")}>
+                Subscribe Now
+              </Button>
+            </div>
+          ))}
+        </div>
+
+        {/* Important info */}
+        <div className="mt-4 rounded-3xl bg-accent/40 border border-primary/15 p-5">
+          <p className="font-bold flex items-center gap-2"><Info className="w-4 h-4 text-primary" /> Important Information</p>
+          <ul className="mt-3 space-y-1.5 text-sm text-foreground/80 list-disc list-inside marker:text-primary">
+            <li>All rates are subject to change without prior notice</li>
+            <li>Lost parking tickets will be charged the maximum daily rate</li>
+            <li>Monthly and semester passes are non-refundable</li>
+            <li>Student discounts apply with valid HCDC ID</li>
+            <li>Motorcycle parking is 50% of the car parking rate</li>
+            <li>Overnight parking requires special permission from campus security</li>
+          </ul>
+        </div>
+      </section>
+
+      <SubscribeDialog
+        open={planOpen !== null}
+        plan={planOpen ? PLANS.find(p => p.key === planOpen)! : null}
+        defaultName={user?.name ?? ""}
+        defaultId={user?.id ?? ""}
+        defaultPayment={paymentMethods.find(p => p.isDefault)?.label ?? "GCash"}
+        onClose={() => setPlanOpen(null)}
+        onConfirm={(plan) => { subscribe(plan.key, plan.price); toast.success(`Subscribed to ${plan.name}!`, { description: `₱${plan.price.toLocaleString()} charged` }); setPlanOpen(null); }}
+      />
 
       {/* Per-area rates */}
       <section>
@@ -179,5 +257,100 @@ function Row({ label, value }: { label: string; value: string }) {
       <span className="text-muted-foreground">{label}</span>
       <span className="font-semibold">{value}</span>
     </div>
+  );
+}
+
+type Plan = { key: PlanKey; name: string; price: number; period: string; popular?: boolean; features: string[] };
+
+function SubscribeDialog({ open, plan, defaultName, defaultId, defaultPayment, onClose, onConfirm }: {
+  open: boolean;
+  plan: Plan | null;
+  defaultName: string;
+  defaultId: string;
+  defaultPayment: string;
+  onClose: () => void;
+  onConfirm: (plan: Plan) => void;
+}) {
+  const [name, setName] = useState(defaultName);
+  const [idNum, setIdNum] = useState(defaultId);
+  const [email, setEmail] = useState("");
+  const [agree, setAgree] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  if (!plan) return null;
+
+  const validate = () => {
+    const e: Record<string, string> = {};
+    if (name.trim().length < 2) e.name = "Full name is required";
+    if (idNum.trim().length < 3) e.idNum = "ID number is required";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) e.email = "Enter a valid email address";
+    if (!agree) e.agree = "Please accept the terms";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const submit = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (!validate()) { toast.error("Please fix the errors in the form"); return; }
+    onConfirm(plan);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="rounded-3xl max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <BadgeCheck className="w-5 h-5 text-primary" /> Subscribe — {plan.name}
+          </DialogTitle>
+          <DialogDescription>Confirm your details to activate the plan.</DialogDescription>
+        </DialogHeader>
+
+        <div className="rounded-2xl bg-gradient-brand text-white p-4 shadow-glow">
+          <p className="text-xs uppercase tracking-wider opacity-80 font-semibold">Total Today</p>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="text-3xl font-extrabold">₱{plan.price.toLocaleString()}</span>
+            <span className="text-sm opacity-80">{plan.period}</span>
+          </div>
+        </div>
+
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1">
+            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Full Name</Label>
+            <Input value={name} onChange={e => setName(e.target.value)} className="rounded-xl h-11" placeholder="Juan Dela Cruz" />
+            {errors.name && <p className="text-[11px] text-destructive font-medium">⚠ {errors.name}</p>}
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">ID Number</Label>
+            <Input value={idNum} onChange={e => setIdNum(e.target.value)} className="rounded-xl h-11 font-mono" placeholder="59800000" />
+            {errors.idNum && <p className="text-[11px] text-destructive font-medium">⚠ {errors.idNum}</p>}
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Email</Label>
+            <Input value={email} onChange={e => setEmail(e.target.value)} className="rounded-xl h-11" placeholder="you@hcdc.edu.ph" />
+            {errors.email && <p className="text-[11px] text-destructive font-medium">⚠ {errors.email}</p>}
+          </div>
+
+          <div className="rounded-2xl bg-secondary/50 p-3 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-card grid place-items-center"><BadgeCheck className="w-5 h-5 text-primary" /></div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs text-muted-foreground">Paying with</p>
+              <p className="font-bold text-sm truncate">{defaultPayment}</p>
+            </div>
+            <button type="button" className="text-xs font-semibold text-primary" onClick={() => toast.info("Manage payment methods in your Profile")}>Change</button>
+          </div>
+
+          <label className="flex items-start gap-2 text-sm cursor-pointer">
+            <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="mt-1" />
+            <span className="text-foreground/85">I agree to the parking terms, refund policy, and authorize the charge.</span>
+          </label>
+          {errors.agree && <p className="text-[11px] text-destructive font-medium">⚠ {errors.agree}</p>}
+
+          <DialogFooter className="gap-2 sm:gap-2 mt-2">
+            <Button type="button" variant="outline" className="rounded-xl flex-1" onClick={onClose}>Cancel</Button>
+            <Button type="submit" variant="hero" className="rounded-xl flex-1">Confirm — ₱{plan.price.toLocaleString()}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

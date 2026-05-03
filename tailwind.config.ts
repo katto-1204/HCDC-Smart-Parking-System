@@ -28,6 +28,7 @@ export default {
         brand: {
           red: "hsl(var(--brand-red))",
           blue: "hsl(var(--brand-blue))",
+          white: "hsl(var(--brand-white))",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

@@ -13,13 +13,14 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 25% 12%;
 
-    /* Brand: Red → Blue */
-    --primary: 220 90% 56%;
+    /* Brand: Red → White → Royal Blue */
+    --primary: 224 95% 48%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 220 95% 65%;
+    --primary-glow: 224 95% 60%;
 
-    --brand-red: 354 85% 56%;
-    --brand-blue: 220 92% 55%;
+    --brand-red: 354 85% 52%;
+    --brand-blue: 224 95% 48%;
+    --brand-white: 0 0% 100%;
 
     --secondary: 250 30% 96%;
     --secondary-foreground: 240 25% 18%;
@@ -27,8 +28,8 @@
     --muted: 240 15% 95%;
     --muted-foreground: 240 10% 45%;
 
-    --accent: 220 80% 96%;
-    --accent-foreground: 220 90% 35%;
+    --accent: 224 80% 96%;
+    --accent-foreground: 224 95% 35%;
 
     --success: 142 70% 45%;
     --success-foreground: 0 0% 100%;
@@ -37,20 +38,21 @@
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 15% 90%;
-    --input: 240 15% 92%;
-    --ring: 220 90% 56%;
+    --border: 224 15% 90%;
+    --input: 224 15% 92%;
+    --ring: 224 95% 48%;
 
     --radius: 1.25rem;
 
-    /* Gradients */
-    --gradient-brand: linear-gradient(135deg, hsl(354 85% 56%) 0%, hsl(220 92% 55%) 100%);
-    --gradient-brand-soft: linear-gradient(135deg, hsl(354 85% 56% / 0.12) 0%, hsl(220 92% 55% / 0.12) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(354 90% 58%) 0%, hsl(280 70% 50%) 50%, hsl(220 95% 56%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(220 40% 99%) 100%);
+    /* Gradients — Red → White → Royal Blue */
+    --gradient-brand: linear-gradient(135deg, hsl(354 85% 52%) 0%, hsl(224 95% 48%) 100%);
+    --gradient-brand-soft: linear-gradient(135deg, hsl(354 85% 52% / 0.10) 0%, hsl(224 95% 48% / 0.10) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(354 90% 54%) 0%, hsl(0 0% 100%) 50%, hsl(224 95% 48%) 100%);
+    --gradient-tricolor: linear-gradient(135deg, hsl(354 85% 52%) 0%, hsl(0 0% 100%) 50%, hsl(224 95% 48%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(224 40% 99%) 100%);
 
     /* Shadows */
-    --shadow-glow: 0 20px 60px -15px hsl(220 90% 56% / 0.45);
+    --shadow-glow: 0 20px 60px -15px hsl(224 95% 48% / 0.45);
     --shadow-soft: 0 8px 30px -10px hsl(240 30% 30% / 0.12);
     --shadow-card: 0 4px 20px -8px hsl(240 30% 30% / 0.08);
 
@@ -64,17 +66,17 @@
     --card-foreground: 0 0% 98%;
     --popover: 240 25% 11%;
     --popover-foreground: 0 0% 98%;
-    --primary: 280 90% 70%;
-    --primary-foreground: 240 25% 8%;
-    --secondary: 240 20% 16%;
+    --primary: 224 95% 62%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 224 20% 16%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 20% 16%;
-    --muted-foreground: 240 10% 65%;
-    --accent: 268 50% 20%;
-    --accent-foreground: 280 90% 80%;
-    --border: 240 20% 18%;
-    --input: 240 20% 18%;
-    --ring: 280 90% 70%;
+    --muted: 224 20% 16%;
+    --muted-foreground: 224 10% 65%;
+    --accent: 224 50% 20%;
+    --accent-foreground: 224 95% 80%;
+    --border: 224 20% 18%;
+    --input: 224 20% 18%;
+    --ring: 224 95% 62%;
     --gradient-card: linear-gradient(180deg, hsl(240 25% 11%) 0%, hsl(240 25% 9%) 100%);
   }
 }
@@ -93,6 +95,7 @@
   .bg-gradient-brand { background: var(--gradient-brand); }
   .bg-gradient-brand-soft { background: var(--gradient-brand-soft); }
   .bg-gradient-hero { background: var(--gradient-hero); }
+  .bg-gradient-tricolor { background: var(--gradient-tricolor); }
   .bg-gradient-card { background: var(--gradient-card); }
   .text-gradient-brand {
     background: var(--gradient-brand);
@@ -132,7 +135,23 @@
 .animate-float { animation: float 4s ease-in-out infinite; }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 hsl(220 90% 56% / 0.4); }
-  50% { box-shadow: 0 0 0 12px hsl(220 90% 56% / 0); }
+  0%, 100% { box-shadow: 0 0 0 0 hsl(224 95% 48% / 0.4); }
+  50% { box-shadow: 0 0 0 12px hsl(224 95% 48% / 0); }
 }
 .animate-pulse-glow { animation: pulse-glow 2s ease-out infinite; }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.animate-shimmer {
+  background: linear-gradient(90deg, hsl(354 85% 52%), hsl(0 0% 100%), hsl(224 95% 48%), hsl(0 0% 100%), hsl(354 85% 52%));
+  background-size: 200% 100%;
+  animation: shimmer 6s linear infinite;
+}
+
+@keyframes slide-up-fade {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up { animation: slide-up-fade 0.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
