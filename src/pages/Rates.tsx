@@ -1,14 +1,27 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Clock, CalendarDays, TrendingUp, TrendingDown, Sparkles, Info, GraduationCap, Percent } from "lucide-react";
+import { ArrowLeft, Clock, CalendarDays, TrendingUp, TrendingDown, Sparkles, Info, GraduationCap, Percent, Check, Star, BadgeCheck } from "lucide-react";
 import { useApp } from "@/lib/app-store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
+type PlanKey = "student" | "faculty" | "visitor";
+const PLANS: { key: PlanKey; name: string; price: number; period: string; popular?: boolean; features: string[] }[] = [
+  { key: "student", name: "Student Plan", price: 5000, period: "per semester", features: ["Unlimited parking access", "All campus locations", "Priority booking", "No hourly charges", "Valid student ID required"] },
+  { key: "faculty", name: "Faculty & Staff Plan", price: 8000, period: "per semester", popular: true, features: ["Unlimited parking access", "Reserved parking spots", "All campus locations", "Priority booking", "No hourly charges", "24/7 access"] },
+  { key: "visitor", name: "Visitor Pass", price: 100, period: "per day", features: ["Day-long parking access", "Selected locations", "Valid for 24 hours", "No booking required"] },
+];
+
 export default function Rates() {
   const nav = useNavigate();
-  const { areas, pricing } = useApp();
+  const { areas, pricing, subscribe, paymentMethods, user } = useApp();
+  const [planOpen, setPlanOpen] = useState<PlanKey | null>(null);
 
   return (
     <div className="px-5 pt-6 pb-10 space-y-6">
