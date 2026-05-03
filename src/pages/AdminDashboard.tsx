@@ -11,6 +11,18 @@ import { AdminPricing } from "@/components/AdminPricing";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from "recharts";
 import { useEffect, useState } from "react";
 
+// seed a fake hourly trend like a stock chart
+const HOURS = ["08", "09", "10", "11", "12", "13", "14", "15", "16", "17"];
+function seedTrend(base: number) {
+  let v = base * 0.6;
+  return HOURS.map((h, i) => {
+    const drift = Math.sin(i / 1.6) * base * 0.18;
+    const noise = (Math.random() - 0.5) * base * 0.08;
+    v = Math.max(0, Math.min(base, v + drift * 0.4 + noise));
+    return { time: h + ":00", value: Math.round(v + base * 0.35) };
+  });
+}
+
 export default function AdminDashboard() {
   const { user, logout, areas, bookings, cancelBooking, updateAreaCapacity, toggleAreaClosed, activity } = useApp();
   const nav = useNavigate();
@@ -22,12 +34,23 @@ export default function AdminDashboard() {
   const activeBookings = bookings.filter(b => b.status === "upcoming" || b.status === "active").length;
   const revenueToday = bookings.filter(b => b.status !== "cancelled").reduce((s, b) => s + b.total, 0);
 
-  const chartData = areas.map(a => ({
-    name: a.zone,
-    occupied: a.capacity - a.available,
-    available: a.available,
-    pct: Math.round(((a.capacity - a.available) / Math.max(a.capacity, 1)) * 100),
-  }));
+  const [trend, setTrend] = useState(() => seedTrend(totalCapacity));
+  useEffect(() => {
+    const t = setInterval(() => {
+      setTrend(prev => {
+        const last = prev[prev.length - 1];
+        const next = Math.max(0, Math.min(totalCapacity, last.value + (Math.random() - 0.5) * (totalCapacity * 0.1)));
+        const now = new Date();
+        const stamp = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
+        return [...prev.slice(1), { time: stamp, value: Math.round(next) }];
+      });
+    }, 3000);
+    return () => clearInterval(t);
+  }, [totalCapacity]);
+
+  const trendChange = trend.length > 1 ? trend[trend.length - 1].value - trend[0].value : 0;
+  const trendPct = trend[0].value ? Math.round((trendChange / trend[0].value) * 100) : 0;
+  const isUp = trendChange >= 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -72,31 +95,88 @@ export default function AdminDashboard() {
           </TabsList>
 
           <TabsContent value="overview" className="space-y-4">
-            <div className="rounded-3xl bg-card border border-border shadow-card p-5">
-              <div className="flex items-center justify-between mb-4">
+            {/* Stock-style Occupancy Trend */}
+            <div className="rounded-3xl bg-card border border-border shadow-card p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-4 mb-4 flex-wrap">
                 <div>
-                  <p className="font-bold">Live Occupancy by Zone</p>
-                  <p className="text-xs text-muted-foreground">Updated every 5s</p>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Live Occupancy Trend</p>
+                  <div className="flex items-baseline gap-3 mt-1">
+                    <p className="text-4xl font-extrabold tracking-tight">{trend[trend.length - 1].value}</p>
+                    <span className={cn(
+                      "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold",
+                      isUp ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"
+                    )}>
+                      {isUp ? "▲" : "▼"} {Math.abs(trendChange)} ({Math.abs(trendPct)}%)
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">Updated every 3s • slots in use</p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-success/15 text-success inline-flex items-center gap-1">
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-success/15 text-success inline-flex items-center gap-1 shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" /> LIVE
                 </span>
               </div>
-              <div className="h-64">
+              <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                    <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
-                    <Bar dataKey="occupied" radius={[8, 8, 0, 0]}>
-                      {chartData.map((d, i) => (
-                        <Cell key={i} fill={d.pct > 80 ? "hsl(var(--destructive))" : d.pct > 50 ? "hsl(var(--warning))" : "hsl(var(--primary))"} />
-                      ))}
-                    </Bar>
-                  </BarChart>
+                  <AreaChart data={trend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="occGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="hsl(var(--brand-blue))" stopOpacity={0.5} />
+                        <stop offset="60%" stopColor="hsl(var(--brand-blue))" stopOpacity={0.15} />
+                        <stop offset="100%" stopColor="hsl(var(--brand-blue))" stopOpacity={0} />
+                      </linearGradient>
+                      <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="hsl(var(--brand-red))" />
+                        <stop offset="100%" stopColor="hsl(var(--brand-blue))" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                    <XAxis dataKey="time" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
+                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} width={40} />
+                    <Tooltip
+                      contentStyle={{ borderRadius: 14, border: "1px solid hsl(var(--border))", background: "hsl(var(--card))", boxShadow: "var(--shadow-card)" }}
+                      labelStyle={{ fontWeight: 600, color: "hsl(var(--foreground))" }}
+                      formatter={(v: any) => [`${v} slots`, "Occupied"]}
+                    />
+                    <ReferenceLine y={totalCapacity} stroke="hsl(var(--destructive))" strokeDasharray="4 4" strokeOpacity={0.4} />
+                    <Area type="monotone" dataKey="value" stroke="url(#lineGrad)" strokeWidth={3} fill="url(#occGrad)" dot={false} activeDot={{ r: 5, fill: "hsl(var(--brand-blue))", stroke: "hsl(var(--card))", strokeWidth: 2 }} />
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
+            </div>
+
+            {/* Per-zone sparkline cards */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {areas.map((a, i) => {
+                const data = seedTrend(a.capacity).slice(0, 8);
+                const used = a.capacity - a.available;
+                const pct = Math.round((used / Math.max(a.capacity, 1)) * 100);
+                const up = data[data.length - 1].value >= data[0].value;
+                return (
+                  <div key={a.id} className="rounded-3xl bg-card border border-border shadow-card p-4 overflow-hidden">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase">{a.zone}</p>
+                      <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full", up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive")}>
+                        {up ? "▲" : "▼"} {pct}%
+                      </span>
+                    </div>
+                    <p className="font-bold text-sm truncate">{a.name}</p>
+                    <p className="text-2xl font-extrabold mt-1">{used}<span className="text-sm text-muted-foreground font-medium">/{a.capacity}</span></p>
+                    <div className="h-14 -mx-2 mt-1">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={data}>
+                          <defs>
+                            <linearGradient id={`spark-${i}`} x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stopColor={up ? "hsl(var(--brand-blue))" : "hsl(var(--brand-red))"} stopOpacity={0.4} />
+                              <stop offset="100%" stopColor={up ? "hsl(var(--brand-blue))" : "hsl(var(--brand-red))"} stopOpacity={0} />
+                            </linearGradient>
+                          </defs>
+                          <Area type="monotone" dataKey="value" stroke={up ? "hsl(var(--brand-blue))" : "hsl(var(--brand-red))"} strokeWidth={2} fill={`url(#spark-${i})`} dot={false} />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
