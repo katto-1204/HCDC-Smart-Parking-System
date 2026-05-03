@@ -259,3 +259,98 @@ function Row({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+type Plan = { key: PlanKey; name: string; price: number; period: string; popular?: boolean; features: string[] };
+
+function SubscribeDialog({ open, plan, defaultName, defaultId, defaultPayment, onClose, onConfirm }: {
+  open: boolean;
+  plan: Plan | null;
+  defaultName: string;
+  defaultId: string;
+  defaultPayment: string;
+  onClose: () => void;
+  onConfirm: (plan: Plan) => void;
+}) {
+  const [name, setName] = useState(defaultName);
+  const [idNum, setIdNum] = useState(defaultId);
+  const [email, setEmail] = useState("");
+  const [agree, setAgree] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  if (!plan) return null;
+
+  const validate = () => {
+    const e: Record<string, string> = {};
+    if (name.trim().length < 2) e.name = "Full name is required";
+    if (idNum.trim().length < 3) e.idNum = "ID number is required";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) e.email = "Enter a valid email address";
+    if (!agree) e.agree = "Please accept the terms";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const submit = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (!validate()) { toast.error("Please fix the errors in the form"); return; }
+    onConfirm(plan);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="rounded-3xl max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <BadgeCheck className="w-5 h-5 text-primary" /> Subscribe — {plan.name}
+          </DialogTitle>
+          <DialogDescription>Confirm your details to activate the plan.</DialogDescription>
+        </DialogHeader>
+
+        <div className="rounded-2xl bg-gradient-brand text-white p-4 shadow-glow">
+          <p className="text-xs uppercase tracking-wider opacity-80 font-semibold">Total Today</p>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="text-3xl font-extrabold">₱{plan.price.toLocaleString()}</span>
+            <span className="text-sm opacity-80">{plan.period}</span>
+          </div>
+        </div>
+
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1">
+            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Full Name</Label>
+            <Input value={name} onChange={e => setName(e.target.value)} className="rounded-xl h-11" placeholder="Juan Dela Cruz" />
+            {errors.name && <p className="text-[11px] text-destructive font-medium">⚠ {errors.name}</p>}
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">ID Number</Label>
+            <Input value={idNum} onChange={e => setIdNum(e.target.value)} className="rounded-xl h-11 font-mono" placeholder="59800000" />
+            {errors.idNum && <p className="text-[11px] text-destructive font-medium">⚠ {errors.idNum}</p>}
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Email</Label>
+            <Input value={email} onChange={e => setEmail(e.target.value)} className="rounded-xl h-11" placeholder="you@hcdc.edu.ph" />
+            {errors.email && <p className="text-[11px] text-destructive font-medium">⚠ {errors.email}</p>}
+          </div>
+
+          <div className="rounded-2xl bg-secondary/50 p-3 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-card grid place-items-center"><BadgeCheck className="w-5 h-5 text-primary" /></div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs text-muted-foreground">Paying with</p>
+              <p className="font-bold text-sm truncate">{defaultPayment}</p>
+            </div>
+            <button type="button" className="text-xs font-semibold text-primary" onClick={() => toast.info("Manage payment methods in your Profile")}>Change</button>
+          </div>
+
+          <label className="flex items-start gap-2 text-sm cursor-pointer">
+            <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="mt-1" />
+            <span className="text-foreground/85">I agree to the parking terms, refund policy, and authorize the charge.</span>
+          </label>
+          {errors.agree && <p className="text-[11px] text-destructive font-medium">⚠ {errors.agree}</p>}
+
+          <DialogFooter className="gap-2 sm:gap-2 mt-2">
+            <Button type="button" variant="outline" className="rounded-xl flex-1" onClick={onClose}>Cancel</Button>
+            <Button type="submit" variant="hero" className="rounded-xl flex-1">Confirm — ₱{plan.price.toLocaleString()}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
