@@ -8,7 +8,8 @@ import { getStatus, statusMeta } from "@/lib/parking-data";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AdminPricing } from "@/components/AdminPricing";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from "recharts";
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from "recharts";
+import { useEffect, useState } from "react";
 
 export default function AdminDashboard() {
   const { user, logout, areas, bookings, cancelBooking, updateAreaCapacity, toggleAreaClosed, activity } = useApp();
