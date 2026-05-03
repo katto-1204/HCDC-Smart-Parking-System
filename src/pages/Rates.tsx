@@ -36,7 +36,7 @@ export default function Rates() {
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-hero p-6 text-white shadow-glow">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-brand p-6 text-white shadow-glow">
         <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 30% 20%, white 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
         <div className="relative">
           <div className="inline-flex items-center gap-2 text-xs font-medium bg-white/20 backdrop-blur px-3 py-1 rounded-full">
@@ -46,6 +46,71 @@ export default function Rates() {
           <p className="mt-1 text-white/85 text-sm">Rates automatically adjust based on time of day and day of week.</p>
         </div>
       </section>
+
+      {/* Subscription Plans */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-bold text-lg">Subscription Plans</h3>
+          <span className="text-xs text-muted-foreground">Save more with semester passes</span>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {PLANS.map(p => (
+            <div key={p.key}
+              className={cn(
+                "relative rounded-3xl bg-card border-2 shadow-card p-5 flex flex-col transition-smooth hover:shadow-glow",
+                p.popular ? "border-brand-red" : "border-border"
+              )}>
+              {p.popular && (
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold text-white bg-gradient-brand shadow-glow whitespace-nowrap">
+                  <Star className="w-3 h-3 fill-white" /> Most Popular
+                </span>
+              )}
+              <h4 className="font-bold text-base">{p.name}</h4>
+              <div className="mt-2 flex items-baseline gap-1">
+                <span className="text-3xl font-extrabold tracking-tight">₱{p.price.toLocaleString()}</span>
+                <span className="text-xs text-muted-foreground">{p.period}</span>
+              </div>
+              <ul className="mt-4 space-y-2 flex-1">
+                {p.features.map(f => (
+                  <li key={f} className="flex items-start gap-2 text-sm">
+                    <Check className="w-4 h-4 text-success shrink-0 mt-0.5" />
+                    <span className="text-foreground/90">{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button
+                onClick={() => setPlanOpen(p.key)}
+                variant={p.popular ? "hero" : "outline"}
+                className={cn("mt-5 h-11 rounded-xl font-bold", !p.popular && "border-2 border-brand-red text-brand-red hover:bg-brand-red/5 hover:text-brand-red")}>
+                Subscribe Now
+              </Button>
+            </div>
+          ))}
+        </div>
+
+        {/* Important info */}
+        <div className="mt-4 rounded-3xl bg-accent/40 border border-primary/15 p-5">
+          <p className="font-bold flex items-center gap-2"><Info className="w-4 h-4 text-primary" /> Important Information</p>
+          <ul className="mt-3 space-y-1.5 text-sm text-foreground/80 list-disc list-inside marker:text-primary">
+            <li>All rates are subject to change without prior notice</li>
+            <li>Lost parking tickets will be charged the maximum daily rate</li>
+            <li>Monthly and semester passes are non-refundable</li>
+            <li>Student discounts apply with valid HCDC ID</li>
+            <li>Motorcycle parking is 50% of the car parking rate</li>
+            <li>Overnight parking requires special permission from campus security</li>
+          </ul>
+        </div>
+      </section>
+
+      <SubscribeDialog
+        open={planOpen !== null}
+        plan={planOpen ? PLANS.find(p => p.key === planOpen)! : null}
+        defaultName={user?.name ?? ""}
+        defaultId={user?.id ?? ""}
+        defaultPayment={paymentMethods.find(p => p.isDefault)?.label ?? "GCash"}
+        onClose={() => setPlanOpen(null)}
+        onConfirm={(plan) => { subscribe(plan.key, plan.price); toast.success(`Subscribed to ${plan.name}!`, { description: `₱${plan.price.toLocaleString()} charged` }); setPlanOpen(null); }}
+      />
 
       {/* Per-area rates */}
       <section>
