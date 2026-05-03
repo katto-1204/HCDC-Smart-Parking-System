@@ -23,17 +23,21 @@ export default function Login() {
 
   useEffect(() => { if (user) nav(routeFor(user.role), { replace: true }); }, [user, nav]);
 
+  const [error, setError] = useState<string | null>(null);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     setLoading(true);
     setTimeout(() => {
-      const ok = login(id, pw);
+      const res = login(id, pw);
       setLoading(false);
-      if (ok) {
-        toast.success("Welcome back!");
+      if (res.ok) {
+        toast.success("Welcome back!", { description: "Redirecting to your dashboard…" });
       } else {
         setShake(true);
-        toast.error("Invalid credentials. Try 598-00000, admin, or guard");
+        setError(res.error ?? "Sign-in failed");
+        toast.error("Sign-in failed", { description: res.error });
         setTimeout(() => setShake(false), 500);
       }
     }, 500);
@@ -68,7 +72,8 @@ export default function Login() {
                 ref={idRef}
                 value={id}
                 onChange={e => setId(e.target.value)}
-                placeholder="598-00000"
+                placeholder="59800000"
+                inputMode="text"
                 className="h-14 pl-12 rounded-2xl text-base bg-card border-border/60 focus-visible:ring-primary"
                 autoComplete="username"
               />
@@ -117,9 +122,16 @@ export default function Login() {
             <Button type="button" variant="outline" className="h-12 rounded-2xl">School SSO</Button>
           </div>
 
+          {error && (
+            <div role="alert" className="rounded-2xl bg-destructive/10 border border-destructive/30 p-3 text-sm text-destructive flex items-start gap-2 animate-slide-up">
+              <span className="font-bold">!</span>
+              <span>{error}</span>
+            </div>
+          )}
+
           <div className="rounded-2xl bg-secondary/60 p-3 text-xs text-muted-foreground space-y-1">
             <p className="font-semibold text-foreground">Demo accounts:</p>
-            <p>👤 User: <span className="font-mono text-foreground">598-00000 / 598-00000</span></p>
+            <p>👤 Student: <span className="font-mono text-foreground">598XXXXX</span> (any 5 digits, password = same)</p>
             <p>🛡️ Admin: <span className="font-mono text-foreground">admin / admin</span></p>
             <p>🚧 Guard: <span className="font-mono text-foreground">guard / guard</span></p>
           </div>
