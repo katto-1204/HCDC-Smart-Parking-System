@@ -145,7 +145,7 @@
   100% { background-position: 200% 0; }
 }
 .animate-shimmer {
-  background: linear-gradient(90deg, hsl(354 85% 52%), hsl(0 0% 100%), hsl(224 95% 48%), hsl(0 0% 100%), hsl(354 85% 52%));
+  background: linear-gradient(90deg, hsl(354 85% 52%), hsl(224 95% 48%), hsl(354 85% 52%));
   background-size: 200% 100%;
   animation: shimmer 6s linear infinite;
 }
