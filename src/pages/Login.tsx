@@ -129,12 +129,6 @@ export default function Login() {
             </div>
           )}
 
-          <div className="rounded-2xl bg-secondary/60 p-3 text-xs text-muted-foreground space-y-1">
-            <p className="font-semibold text-foreground">Demo accounts:</p>
-            <p>👤 Student: <span className="font-mono text-foreground">598XXXXX</span> (any 5 digits, password = same)</p>
-            <p>🛡️ Admin: <span className="font-mono text-foreground">admin / admin</span></p>
-            <p>🚧 Guard: <span className="font-mono text-foreground">guard / guard</span></p>
-          </div>
         </form>
       </div>
     </main>

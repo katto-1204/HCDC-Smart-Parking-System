@@ -80,17 +80,21 @@ export default function AdminDashboard() {
         </section>
 
         <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="bg-secondary/70 rounded-2xl p-1 h-12 flex flex-wrap w-full justify-start overflow-x-auto">
-            <TabsTrigger value="overview" className="rounded-xl px-4 data-[state=active]:bg-card data-[state=active]:shadow-card">
-              <BarChart3 className="w-4 h-4 mr-1" /> Overview
+          <TabsList className="bg-secondary/70 rounded-2xl p-1 h-12 w-full grid grid-cols-5 gap-1">
+            <TabsTrigger value="overview" className="rounded-xl px-1 sm:px-3 text-[11px] sm:text-sm gap-1 data-[state=active]:bg-card data-[state=active]:shadow-card min-w-0">
+              <BarChart3 className="w-4 h-4 shrink-0" /><span className="truncate">Overview</span>
             </TabsTrigger>
-            <TabsTrigger value="areas" className="rounded-xl px-4 data-[state=active]:bg-card data-[state=active]:shadow-card">Areas</TabsTrigger>
-            <TabsTrigger value="bookings" className="rounded-xl px-4 data-[state=active]:bg-card data-[state=active]:shadow-card">Bookings</TabsTrigger>
-            <TabsTrigger value="pricing" className="rounded-xl px-4 data-[state=active]:bg-card data-[state=active]:shadow-card">
-              <DollarSign className="w-4 h-4 mr-1" /> Pricing
+            <TabsTrigger value="areas" className="rounded-xl px-1 sm:px-3 text-[11px] sm:text-sm gap-1 data-[state=active]:bg-card data-[state=active]:shadow-card min-w-0">
+              <MapPin className="w-4 h-4 shrink-0" /><span className="truncate">Areas</span>
             </TabsTrigger>
-            <TabsTrigger value="activity" className="rounded-xl px-4 data-[state=active]:bg-card data-[state=active]:shadow-card">
-              <Activity className="w-4 h-4 mr-1" /> Activity
+            <TabsTrigger value="bookings" className="rounded-xl px-1 sm:px-3 text-[11px] sm:text-sm gap-1 data-[state=active]:bg-card data-[state=active]:shadow-card min-w-0">
+              <CalendarCheck className="w-4 h-4 shrink-0" /><span className="truncate">Books</span>
+            </TabsTrigger>
+            <TabsTrigger value="pricing" className="rounded-xl px-1 sm:px-3 text-[11px] sm:text-sm gap-1 data-[state=active]:bg-card data-[state=active]:shadow-card min-w-0">
+              <DollarSign className="w-4 h-4 shrink-0" /><span className="truncate">Price</span>
+            </TabsTrigger>
+            <TabsTrigger value="activity" className="rounded-xl px-1 sm:px-3 text-[11px] sm:text-sm gap-1 data-[state=active]:bg-card data-[state=active]:shadow-card min-w-0">
+              <Activity className="w-4 h-4 shrink-0" /><span className="truncate">Log</span>
             </TabsTrigger>
           </TabsList>
 
